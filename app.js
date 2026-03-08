@@ -9,11 +9,9 @@ const loader = document.getElementById('loader');
 const issueCount = document.getElementById('issue-count');
 const tabBtns = document.querySelectorAll('.tab-btn');
 const searchInput = document.getElementById('search-input');
-const searchBtn = document.getElementById('search-btn');
 
 const modal = document.getElementById('issue-modal');
 const modalContent = document.getElementById('modal-content');
-const closeModal = document.getElementById('close-modal');
 
 let allIssues = [];
 
@@ -72,52 +70,76 @@ async function fetchSingleIssue(id) {
         console.error("Error fetching single issue:", error);
     }
 }
+
+// --- Helper Functions for Badges & Styles ---
+function getPriorityStyle(priority, isModal = false) {
+    const p = (priority || '').toLowerCase();
+    if (p === 'high') {
+        return isModal 
+            ? `<span class="bg-[#ef4444] text-white px-4 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase">HIGH</span>`
+            : `<span class="bg-red-50 text-red-500 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-red-100 uppercase">HIGH</span>`;
+    } else if (p === 'medium') {
+        return `<span class="bg-yellow-50 text-yellow-600 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-yellow-100 uppercase">MEDIUM</span>`;
+    } else {
+        return `<span class="bg-gray-100 text-gray-500 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-gray-200 uppercase">LOW</span>`;
+    }
+}
+
+function getLabelHTML(labelStr) {
+    if (!labelStr) return '';
+    const l = labelStr.toLowerCase();
+    
+    if (l.includes('bug')) {
+        return `<span class="inline-flex items-center gap-1 border border-red-200 bg-red-50 text-red-500 px-2 py-0.5 rounded-full text-[10px] font-medium mr-1 uppercase"><i class="fa-solid fa-bug"></i> BUG</span>`;
+    } else if (l.includes('help')) {
+        return `<span class="inline-flex items-center gap-1 border border-yellow-200 bg-yellow-50 text-yellow-600 px-2 py-0.5 rounded-full text-[10px] font-medium mr-1 uppercase"><i class="fa-solid fa-life-ring"></i> HELP WANTED</span>`;
+    } else if (l.includes('enhancement')) {
+        return `<span class="inline-flex items-center gap-1 border border-green-200 bg-green-50 text-green-600 px-2 py-0.5 rounded-full text-[10px] font-medium mr-1 uppercase"><i class="fa-solid fa-wand-magic-sparkles"></i> ENHANCEMENT</span>`;
+    }
+    return `<span class="inline-flex items-center border border-gray-200 bg-gray-50 text-gray-600 px-2 py-0.5 rounded-full text-[10px] font-medium mr-1 uppercase">${labelStr}</span>`;
+}
+
+// --- Rendering Logic ---
 function renderIssues(data) {
     issuesContainer.innerHTML = '';
     issueCount.textContent = data.length || 0;
 
-    if (data.length === 0) {
-        issuesContainer.innerHTML = `
-            <div class="col-span-full text-center py-20">
-                <i class="fa-solid fa-inbox text-6xl text-gray-600 mb-4"></i>
-                <p class="text-xl text-gray-400">No issues found</p>
-                <p class="text-sm text-gray-500 mt-2">Try a different search or check back later</p>
-            </div>
-        `;
-        return;
-    }
-
-    data.forEach((issue, index) => {
+    data.forEach(issue => {
         const isClosed = issue.status?.toLowerCase() === 'closed';
-        const borderClass = isClosed ? 'border-t-[#a855f7]' : 'border-t-[#10b981]';
-        const statusIcon = isClosed ? '<i class="fa-solid fa-circle-check text-purple-400 shadow-purple-500/50 drop-shadow-md"></i>' : '<i class="fa-regular fa-circle-dot text-emerald-400 shadow-emerald-500/50 drop-shadow-md"></i>';
+        const topBorderClass = isClosed ? 'border-t-[#a855f7]' : 'border-t-[#22c55e]'; // Purple or Green Top Border
+        const statusIcon = isClosed 
+            ? '<i class="fa-regular fa-circle-check text-purple-500 text-sm"></i>' 
+            : '<i class="fa-regular fa-circle-dot text-green-500 text-sm"></i>';
+
+        // Format labels
+        let labelsHTML = '';
+        if (Array.isArray(issue.labels)) {
+            labelsHTML = issue.labels.map(l => getLabelHTML(l)).join('');
+        } else if (issue.label) {
+            labelsHTML = getLabelHTML(issue.label);
+        }
 
         const card = document.createElement('div');
-        card.className = `glass-panel p-4 md:p-5 rounded-xl cursor-pointer hover:-translate-y-1 hover:shadow-2xl hover:bg-white/10 transition-all duration-300 border-t-4 ${borderClass}`;
-        card.style.setProperty('--index', index + 1);
+        card.className = `bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md cursor-pointer transition-shadow border-t-[3px] ${topBorderClass} flex flex-col`;
         card.onclick = () => fetchSingleIssue(issue.id);
 
-        const shortDesc = issue.description ? issue.description.substring(0, 50) + '...' : 'No description';
-        const labelText = Array.isArray(issue.labels) ? (issue.labels[0] || 'None') : (issue.label || 'None');
+        const shortDesc = issue.description ? issue.description.substring(0, 65) + '...' : 'No description provided...';
 
         card.innerHTML = `
-            <div class="flex justify-between items-start mb-3">
-                <h3 class="font-semibold text-white text-sm md:text-base leading-tight">${issue.title}</h3>
-                <span class="text-sm ml-2">${statusIcon}</span>
+            <div class="flex justify-between items-center mb-2">
+                ${statusIcon}
+                ${getPriorityStyle(issue.priority)}
             </div>
-            <p class="text-xs text-gray-400 mb-4 line-clamp-2">${shortDesc}</p>
+            <h3 class="font-bold text-gray-900 text-[13px] mb-2 leading-tight">${issue.title}</h3>
+            <p class="text-[12px] text-gray-500 mb-3 flex-grow">${shortDesc}</p>
             
-            <div class="space-y-2 text-xs text-gray-300">
-                <div class="flex items-center gap-2"><i class="fa-regular fa-user text-gray-500 w-3"></i> <span>${issue.author}</span></div>
-                <div class="flex items-center gap-2"><i class="fa-solid fa-bolt text-gray-500 w-3"></i> <span>${issue.priority || 'N/A'}</span></div>
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-tag text-gray-500 w-3"></i> 
-                    <span class="bg-white/10 border border-white/5 px-2 py-0.5 rounded text-[10px] text-emerald-200">${labelText}</span>
-                </div>
+            <div class="mb-4 flex flex-wrap gap-1">
+                ${labelsHTML}
             </div>
-            <div class="mt-4 pt-3 border-t border-white/10 text-[10px] text-gray-500 flex items-center justify-between">
-                <span>Created At</span>
-                <span>${new Date(issue.createdAt).toLocaleDateString()}</span>
+
+            <div class="border-t border-gray-100 pt-3 text-[11px] text-gray-400">
+                #${issue.id || 1} by ${issue.author || 'john_doe'} <br>
+                ${new Date(issue.createdAt || Date.now()).toLocaleDateString('en-US')}
             </div>
         `;
         issuesContainer.appendChild(card);
@@ -127,13 +149,17 @@ function renderIssues(data) {
 // --- Tabs & Filters ---
 tabBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
+        // Reset all tabs
         tabBtns.forEach(b => {
-            b.classList.remove('tab-active', 'text-white');
-            b.classList.add('text-gray-400');
+            b.classList.remove('tab-active');
+            b.classList.add('tab-inactive');
         });
-        e.target.classList.remove('text-gray-400');
-        e.target.classList.add('tab-active', 'text-white');
+        
+        // Set clicked tab as active
+        e.target.classList.remove('tab-inactive');
+        e.target.classList.add('tab-active');
 
+        // Filter functionality
         const tab = e.target.getAttribute('data-tab');
         if (tab === 'all') {
             renderIssues(allIssues);
@@ -145,42 +171,78 @@ tabBtns.forEach(btn => {
 });
 
 // --- Search Event Listeners ---
-searchBtn.addEventListener('click', () => searchIssues(searchInput.value));
-searchInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') searchIssues(searchInput.value);
+searchInput.addEventListener('input', (e) => {
+    // Implement live search on typing for better user experience
+    searchIssues(e.target.value);
 });
 
 // --- Modal Logic ---
 function showModal(issue) {
-    const labelsHTML = Array.isArray(issue.labels) 
-        ? issue.labels.map(label => `<span class="inline-block bg-white/10 border border-white/5 px-2 py-1 rounded text-xs text-emerald-200 mr-2">${label}</span>`).join('')
-        : `<span class="inline-block bg-white/10 border border-white/5 px-2 py-1 rounded text-xs text-emerald-200">${issue.label || 'None'}</span>`;
+    const isClosed = issue.status?.toLowerCase() === 'closed';
+    const statusBadge = isClosed 
+        ? `<span class="bg-purple-500 text-white px-3 py-1 rounded-full text-xs font-semibold">Closed</span>`
+        : `<span class="bg-[#00a67e] text-white px-3 py-1 rounded-full text-xs font-semibold">Opened</span>`;
+
+    // Extract Labels for Modal
+    let labelsHTML = '';
+    if (Array.isArray(issue.labels)) {
+        labelsHTML = issue.labels.map(l => getLabelHTML(l)).join('');
+    } else if (issue.label) {
+        labelsHTML = getLabelHTML(issue.label);
+    }
+
+    const dateStr = new Date(issue.createdAt || Date.now()).toLocaleDateString('en-GB'); // formatted like 22/02/2026
 
     modalContent.innerHTML = `
-        <h2 class="text-2xl font-bold mb-3 text-white">${issue.title}</h2>
-        <p class="text-sm text-gray-300 mb-6 leading-relaxed">${issue.description}</p>
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">${issue.title}</h2>
         
-        <div class="grid grid-cols-2 gap-4 text-sm mb-6 bg-black/20 p-4 rounded-xl border border-white/5">
-            <div><span class="block text-gray-500 text-xs mb-1">Author</span> <span class="font-medium text-emerald-100">${issue.author}</span></div>
-            <div><span class="block text-gray-500 text-xs mb-1">Status</span> <span class="font-medium text-emerald-100 uppercase">${issue.status}</span></div>
-            <div><span class="block text-gray-500 text-xs mb-1">Priority</span> <span class="font-medium text-emerald-100">${issue.priority}</span></div>
-            <div><span class="block text-gray-500 text-xs mb-1">Assignee</span> <span class="font-medium text-emerald-100">${issue.assignee || 'Unassigned'}</span></div>
+        <div class="flex flex-wrap items-center gap-2 text-[13px] text-gray-500 mb-5">
+            ${statusBadge}
+            <span>• Opened by ${issue.author || 'Fahim Ahmed'} • ${dateStr}</span>
         </div>
-        <div class="mb-4">
-            <span class="block text-gray-500 text-xs mb-2">Labels</span>
-            <div class="flex flex-wrap gap-2">${labelsHTML}</div>
+
+        <div class="flex gap-2 mb-6">
+            ${labelsHTML}
         </div>
-        <div class="text-xs text-gray-500 flex items-center gap-2 pt-4 border-t border-white/10">
-            <i class="fa-regular fa-clock"></i> ${new Date(issue.createdAt).toLocaleString()}
+
+        <p class="text-[15px] text-gray-600 mb-8 leading-relaxed">
+            ${issue.description}
+        </p>
+        
+        <div class="bg-[#f8fafc] rounded-lg p-5 flex gap-12 mb-6">
+            <div>
+                <span class="block text-gray-500 text-sm mb-1">Assignee:</span>
+                <span class="font-bold text-gray-900">${issue.assignee || issue.author || 'Unassigned'}</span>
+            </div>
+            <div>
+                <span class="block text-gray-500 text-sm mb-1.5">Priority:</span>
+                ${getPriorityStyle(issue.priority, true)}
+            </div>
+        </div>
+
+        <div class="flex justify-end">
+            <button id="close-modal-btn" class="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-md font-semibold text-sm transition-colors">
+                Close
+            </button>
         </div>
     `;
+    
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+
+    // Attach event listener to the newly created button
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    });
 }
 
-closeModal.addEventListener('click', () => {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+// Close modal when clicking outside of it
+modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
 });
 
 // --- Helpers ---
@@ -193,4 +255,4 @@ function toggleLoader(show) {
         loader.classList.add('hidden');
         loader.classList.remove('flex');
     }
-};
+}

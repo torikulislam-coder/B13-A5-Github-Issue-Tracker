@@ -3,160 +3,179 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitHub Issues Tracker - Premium</title>
+    <title>GitHub Issues Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { primary: '#5417f5' }
+                }
+            }
+        }
+    </script>
     <style>
-        * { scroll-behavior: smooth; }
-        body { 
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #064e3b 50%, #0d1b2a 100%);
-            background-attachment: fixed;
-            color: #e2e8f0;
+        body { background-color: #f8fafc; color: #334155; }
+        .tab-btn { transition: all 0.2s; }
+        .tab-active { background-color: #5417f5; color: white; border-color: #5417f5; }
+        .tab-inactive { background-color: white; color: #475569; }
+        .tab-inactive:hover { background-color: #f1f5f9; }
+
+        /* --- NEXT LEVEL BUTTON STYLES --- */
+        .btn-next-level {
+            background: linear-gradient(135deg, #5417f5 0%, #8b5cf6 100%);
+            box-shadow: 0 4px 15px -3px rgba(84, 23, 245, 0.4);
             position: relative;
-            overflow-x: hidden;
+            overflow: hidden;
+            z-index: 1;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        body::before {
-            content: '';
-            position: fixed;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-        }
-        section { position: relative; z-index: 1; }
-        /* Premium Glassmorphism */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.07);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
-            transition: all 0.3s ease;
-        }
-        .glass-panel:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(16, 185, 129, 0.3);
-            box-shadow: 0 8px 32px 0 rgba(16, 185, 129, 0.2);
-        }
-        .glass-input {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: white;
-            transition: all 0.3s ease;
-        }
-        .glass-input::placeholder { color: rgba(255, 255, 255, 0.5); }
-        .glass-input:focus {
-            background: rgba(0, 0, 0, 0.5);
-            border-color: #10b981;
-            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3), inset 0 0 10px rgba(16, 185, 129, 0.1);
-            outline: none;
-        }
-        .tab-btn {
-            position: relative;
-            transition: all 0.3s ease;
-        }
-        .tab-btn::after {
+        
+        /* Button Shine Animation */
+        .btn-next-level::before {
             content: '';
             position: absolute;
-            bottom: -3px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: linear-gradient(90deg, #10b981, #06d6a0);
-            transition: width 0.3s ease;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.6s ease;
+            z-index: -1;
         }
-        .tab-active {
-            color: #10b981;
-            font-weight: 600;
+        
+        /* Hover Effects */
+        .btn-next-level:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(84, 23, 245, 0.6);
+            border-color: transparent;
         }
-        .tab-active::after { width: 100%; }
-        @keyframes cardSlideIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        .btn-next-level:hover::before {
+            left: 200%;
         }
-        #issues-container > div {
-            animation: cardSlideIn 0.5s ease-out forwards;
+        
+        /* Icon Rotation */
+        .btn-icon {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-next-level:hover .btn-icon {
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        /* Premium Sticky Header */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
         }
     </style>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen font-sans">
 
     <section id="login-section" class="min-h-screen flex items-center justify-center p-4">
-        <div class="glass-panel p-10 rounded-2xl w-full max-w-md text-center">
-            <div class="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-emerald-500/30">
-                <i class="fa-brands fa-github text-4xl text-emerald-400"></i>
+        <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 w-full max-w-md">
+            <div class="text-center mb-6">
+                <i class="fa-brands fa-github text-[60px] text-gray-900 mb-2"></i>
+                <h1 class="text-2xl font-bold text-gray-900">GitHub Issues Tracker</h1>
+                <p class="text-sm text-gray-500 mt-1">Sign in to manage your issues</p>
             </div>
-            <h1 class="text-3xl font-bold mb-2 text-white">Issue Tracker</h1>
-            <p class="text-emerald-100/60 mb-8 text-sm">Sign in to manage repository issues</p>
             
-            <div class="bg-emerald-900/40 border border-emerald-500/20 text-emerald-200 p-3 rounded-lg mb-6 text-sm text-left flex items-start gap-3">
-                <i class="fa-solid fa-circle-info mt-1 text-emerald-400"></i>
+            <form id="login-form" class="space-y-4">
                 <div>
-                    <span class="block font-semibold mb-1">Demo Credentials:</span>
-                    User: admin <br> Pass: admin123
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="username" placeholder="Enter Username" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm" required>
                 </div>
-            </div>
-
-            <form id="login-form" class="space-y-5">
-                <input type="text" id="username" placeholder="Username" class="glass-input w-full p-3.5 rounded-lg transition-all placeholder-gray-400" required>
-                <input type="password" id="password" placeholder="Password" class="glass-input w-full p-3.5 rounded-lg transition-all placeholder-gray-400" required>
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold p-3.5 rounded-lg transition-all shadow-lg shadow-emerald-600/30">
-                    Sign In <i class="fa-solid fa-arrow-right-to-bracket ml-2"></i>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" placeholder="Enter Password" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm" required>
+                </div>
+                <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-2.5 rounded-lg transition-colors mt-2">
+                    Sign In
                 </button>
             </form>
-            <p id="login-error" class="text-red-400 mt-4 hidden text-sm font-medium">Invalid credentials!</p>
+
+            <div class="relative flex py-6 items-center">
+                <div class="flex-grow border-t border-gray-200"></div>
+                <span class="flex-shrink-0 mx-4 text-gray-400 text-xs">OR</span>
+                <div class="flex-grow border-t border-gray-200"></div>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-100 rounded-lg p-4 text-center text-sm">
+                <p class="text-gray-500 mb-2 text-xs">Demo Credentials:</p>
+                <p class="text-gray-800"><strong>Username:</strong> admin</p>
+                <p class="text-gray-800"><strong>Password:</strong> admin123</p>
+            </div>
+            <p id="login-error" class="text-red-500 text-center mt-3 hidden text-sm font-medium">Invalid credentials!</p>
         </div>
     </section>
 
-    <section id="main-section" class="hidden min-h-screen pb-10">
-        <nav class="glass-panel sticky top-0 z-20 border-b-0 border-t-0 border-x-0 rounded-none px-4 py-4">
-            <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="flex items-center gap-3 font-bold text-2xl text-white">
-                    <i class="fa-brands fa-github text-emerald-400"></i>
-                    <span>Issue Tracker</span>
+    <section id="main-section" class="hidden min-h-screen">
+        
+        <nav class="glass-header sticky top-0 z-20 px-4 md:px-6 py-3 transition-all shadow-sm">
+            <div class="max-w-[1400px] mx-auto flex justify-between items-center gap-4">
+                
+                <div class="flex items-center gap-2 font-bold text-lg md:text-xl text-gray-900">
+                    <i class="fa-brands fa-github text-2xl text-primary"></i>
+                    <span class="hidden sm:inline">Issue Tracker</span>
                 </div>
-                <div class="flex gap-2 w-full md:w-1/3">
-                    <input type="text" id="search-input" placeholder="Search issues..." class="glass-input w-full p-2.5 rounded-lg transition-all">
-                    <button id="search-btn" class="bg-emerald-600 hover:bg-emerald-500 px-5 rounded-lg transition-all shadow-md text-white">
-                        <i class="fa-solid fa-search"></i>
+                
+                <div class="flex gap-3 md:gap-5 w-auto items-center">
+                    <div class="relative w-[160px] sm:w-[250px] md:w-[300px]">
+                        <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                        <input type="text" id="search-input" placeholder="Search issues..." class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-white transition-all text-sm">
+                    </div>
+                    
+                    <button class="btn-next-level text-white px-4 md:px-6 py-2 md:py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 border border-primary/50 whitespace-nowrap cursor-pointer">
+                        <i class="fa-solid fa-plus btn-icon text-white/90"></i>
+                        <span class="hidden md:inline">New Issue</span>
+                        <span class="md:hidden">New</span>
                     </button>
                 </div>
+                
             </div>
         </nav>
 
-        <div class="container mx-auto p-4 mt-6">
-            <div class="flex gap-6 border-b border-white/10 pb-3 mb-6">
-                <button class="tab-btn tab-active text-white px-2 transition-all" data-tab="all">All Issues</button>
-                <button class="tab-btn text-gray-400 hover:text-white px-2 transition-all" data-tab="open">Open</button>
-                <button class="tab-btn text-gray-400 hover:text-white px-2 transition-all" data-tab="closed">Closed</button>
+        <div class="max-w-[1400px] mx-auto p-4 md:p-6 mt-2">
+            
+            <div class="bg-white border border-gray-200 rounded-lg p-4 mb-6 overflow-x-auto">
+                <div class="flex border border-gray-200 rounded-md w-fit overflow-hidden min-w-max">
+                    <button class="tab-btn tab-active px-8 py-2 text-sm font-medium border-r border-gray-200" data-tab="all">All</button>
+                    <button class="tab-btn tab-inactive px-8 py-2 text-sm font-medium border-r border-gray-200" data-tab="open">Open</button>
+                    <button class="tab-btn tab-inactive px-8 py-2 text-sm font-medium" data-tab="closed">Closed</button>
+                </div>
             </div>
 
-            <div class="flex justify-between items-center mb-8 text-sm text-emerald-200/70 font-medium">
-                <div class="bg-white/5 px-4 py-2 rounded-full border border-white/5">
-                    <i class="fa-solid fa-code-pull-request mr-2"></i><span id="issue-count" class="text-white font-bold">0</span> Issues found
+            <div class="bg-white border border-gray-200 rounded-lg p-5 flex flex-col md:flex-row justify-between items-center gap-4 mb-6 shadow-sm">
+                <div class="flex items-center gap-4 w-full md:w-auto">
+                    <div class="w-10 h-10 bg-[#f3e8ff] text-primary rounded-full flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-dharmachakra fa-spin-pulse"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-gray-900 text-lg"><span id="issue-count">0</span> Issues</h2>
+                        <p class="text-sm text-gray-500">Track and manage your project issues</p>
+                    </div>
+                </div>
+                <div class="flex gap-6 text-sm font-medium text-gray-700 w-full md:w-auto justify-start md:justify-end border-t border-gray-100 md:border-0 pt-4 md:pt-0">
+                    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span> Open</div>
+                    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.6)]"></span> Closed</div>
                 </div>
             </div>
 
             <div id="loader" class="hidden justify-center py-20">
-                <i class="fa-solid fa-circle-notch fa-spin text-4xl text-emerald-500"></i>
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-primary"></i>
             </div>
 
-            <div id="issues-container" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            <div id="issues-container" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
                 </div>
         </div>
     </section>
 
-    <div id="issue-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-        <div class="glass-panel rounded-2xl p-8 max-w-lg w-full relative border-t-4 border-t-emerald-500">
-            <button id="close-modal" class="absolute top-5 right-5 text-gray-400 hover:text-white transition-colors bg-white/5 w-8 h-8 rounded-full flex items-center justify-center">
-                <i class="fa-solid fa-times"></i>
-            </button>
-            <div id="modal-content" class="text-gray-200">
+    <div id="issue-modal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50 transition-opacity">
+        <div class="bg-white rounded-xl p-8 max-w-2xl w-full relative shadow-2xl transform transition-transform scale-100">
+            <div id="modal-content">
                 </div>
         </div>
     </div>
